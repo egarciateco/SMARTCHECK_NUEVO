@@ -1,29 +1,47 @@
 {
   "expo": {
-    "name": "smartcheck-nuevo",
+    "name": "SmartCheck",
     "slug": "smartcheck-nuevo",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/logo.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#001f3f"
     },
     "ios": {
       "supportsTablet": true
     },
     "android": {
+      "package": "com.estebang2026.smartchecknuevo",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/logo.png",
+        "backgroundColor": "#001f3f"
       },
-      "edgeToEdgeEnabled": true
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "RECORD_AUDIO"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyBvTPOu-ccL2aP6pxKKtW4PJKThnOA7zVI"
+        }
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "865aa665-efa9-4842-9f74-0817aa91acf2"
+      }
+    },
+    "plugins": [
+      "expo-font"
+    ]
   }
 }
