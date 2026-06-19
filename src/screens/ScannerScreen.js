@@ -3,8 +3,7 @@ import { View, Text, StyleSheet, Alert, TouchableOpacity, ActivityIndicator } fr
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
 
-// Asegúrate de que esta constante coincida con tu configuración global
-const API_URL = 'https://factor-stoning-curry.ngrok-free.dev';
+const API_URL = 'https://smartcheck-proyecto-final.onrender.com';
 
 export default function ScannerScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions();
@@ -12,7 +11,6 @@ export default function ScannerScreen({ navigation }) {
   const [loading, setLoading] = useState(false);
 
   if (!permission) return <View style={styles.center} />;
-  
   if (!permission.granted) {
     return (
       <View style={styles.center}>
@@ -28,21 +26,16 @@ export default function ScannerScreen({ navigation }) {
     if (scanned) return;
     setScanned(true);
     setLoading(true);
-
     try {
-      // Llamada directa al endpoint de búsqueda usando el EAN escaneado
       const response = await fetch(`${API_URL}/api/productos/buscar?ean=${data}`);
       const result = await response.json();
-
       if (result.status === 'success' && result.data) {
         navigation.replace('ProductDetail', { product: result.data });
       } else {
-        Alert.alert("No encontrado", "Este producto no existe en nuestra base de datos.", [
-          { text: "Intentar de nuevo", onPress: () => setScanned(false) }
-        ]);
+        Alert.alert("No encontrado", "Producto no existe.", [{ text: "Reintentar", onPress: () => setScanned(false) }]);
       }
     } catch (error) {
-      Alert.alert("Error", "No se pudo conectar con el servidor.");
+      Alert.alert("Error", "No se pudo conectar.");
       setScanned(false);
     } finally {
       setLoading(false);
@@ -51,23 +44,10 @@ export default function ScannerScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <CameraView
-        style={StyleSheet.absoluteFillObject}
-        facing="back"
-        onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
-        barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8", "upc_a", "code128"] }}
-      />
-      
-      {loading && (
-        <View style={styles.overlay}>
-            <ActivityIndicator size="large" color="#00ffcc" />
-        </View>
-      )}
-
+      <CameraView style={StyleSheet.absoluteFillObject} facing="back" onBarcodeScanned={scanned ? undefined : handleBarCodeScanned} barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8", "upc_a", "code128"] }} />
+      {loading && <View style={styles.overlay}><ActivityIndicator size="large" color="#00ffcc" /></View>}
       <View style={styles.overlay}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-            <Ionicons name="close" size={30} color="#fff" />
-        </TouchableOpacity>
+        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}><Ionicons name="close" size={30} color="#fff" /></TouchableOpacity>
         <View style={styles.box} />
         <Text style={styles.text}>Centra el código de barras</Text>
       </View>

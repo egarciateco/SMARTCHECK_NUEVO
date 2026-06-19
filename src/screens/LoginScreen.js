@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API_URL = 'https://factor-stoning-curry.ngrok-free.dev';
+const API_URL = 'https://smartcheck-proyecto-final.onrender.com';
 
 export default function LoginScreen() {
   const navigation = useNavigation();
@@ -31,27 +31,13 @@ export default function LoginScreen() {
       const response = await fetch(`${API_URL}/api/biometria`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tipoOperacion: 'LOGIN', email, password, fotoBase64: "MANUAL" }),
+        body: JSON.stringify({ email, password }),
       });
       const data = await response.json();
       
       if (response.ok && data.status === 'success') {
-        const datosUsuario = {
-          _id: data._id, 
-          nombre: data.nombre || 'Usuario',
-          apellido: data.apellido || 'SmartCheck',
-          email: data.email || email,
-          sexo: data.sexo || 'No Especificado',
-          localidad: data.localidad || 'Paraná',
-          provincia: data.provincia || 'Entre Ríos',
-          fotoUrl: data.fotoUrl || null,
-          latitud: data.latitud || -31.7333,
-          longitud: data.longitud || -60.5167
-        };
-        
-        await AsyncStorage.setItem('usuario_logueado', JSON.stringify(datosUsuario));
-        // Navegación con los datos necesarios para la telemetría en HomeScreen
-        navigation.replace('Home', datosUsuario);
+        await AsyncStorage.setItem('usuario_logueado', JSON.stringify(data));
+        navigation.replace('Home', data);
       } else {
         Alert.alert("Acceso denegado", data.mensaje || "Credenciales incorrectas.");
       }

@@ -3,11 +3,12 @@ import { View, TextInput, FlatList, TouchableOpacity, Image, Text, StyleSheet, A
 import { Ionicons } from '@expo/vector-icons';
 import MapView, { Marker } from 'react-native-maps';
 
+const API_URL = 'https://smartcheck-proyecto-final.onrender.com';
+
 export default function ProductSearchScreen({ navigation, route }) {
   const params = route?.params || {};
   const { nombreUsuario = 'Usuario', fotoUrl, latitud, longitud } = params;
   
-  // Conversión numérica segura
   const latNum = latitud ? parseFloat(latitud) : -31.7333;
   const lngNum = longitud ? parseFloat(longitud) : -60.5167;
 
@@ -15,17 +16,28 @@ export default function ProductSearchScreen({ navigation, route }) {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const realizarBusqueda = () => {
+  const realizarBusqueda = async () => {
     if (!search.trim()) {
       Alert.alert("Atención", "Por favor, ingresa un nombre o código de producto.");
       return;
     }
     setLoading(true);
-    // Simulación de consumo a API
-    setTimeout(() => {
+    try {
+      // Llamada real al endpoint de búsqueda
+      const response = await fetch(`${API_URL}/api/productos/buscar?q=${encodeURIComponent(search)}`);
+      const result = await response.json();
+      
+      if (result.status === 'success') {
+        setProductos(result.data || []);
+        if (result.data.length === 0) Alert.alert("Sin resultados", "No se encontraron productos.");
+      } else {
+        Alert.alert("Error", "No se pudo realizar la búsqueda.");
+      }
+    } catch (error) {
+      Alert.alert("Error", "No se pudo conectar con el servidor.");
+    } finally {
       setLoading(false);
-      Alert.alert("Búsqueda", "Simulación de resultados para: " + search);
-    }, 1500);
+    }
   };
 
   const handleSalirApp = () => {
@@ -91,7 +103,7 @@ export default function ProductSearchScreen({ navigation, route }) {
           <FlatList 
             data={productos} 
             keyExtractor={(item, index) => index.toString()}
-            renderItem={({item}) => <Text style={styles.text}>{item.name}</Text>}
+            renderItem={({item}) => <View style={styles.itemRow}><Text style={styles.itemText}>{item.nombre}</Text></View>}
             ListEmptyComponent={<Text style={styles.emptyText}>No hay resultados para mostrar.</Text>}
           />
         )}
@@ -127,9 +139,10 @@ const styles = StyleSheet.create({
   locationIcon: { width: 16, height: 16, resizeMode: 'contain', marginRight: 5 },
   locationText: { color: '#aaa', fontSize: 12 },
   mapCanvasWrapper: { width: '100%', height: 120, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: '#004a91' },
-  mapCanvas: { width: '100%', height: '100%' },
+  mapCanvas: { width: '100%', height: 100 },
   listArea: { flex: 1, paddingHorizontal: 20, marginTop: 10 },
-  text: { color: '#fff', padding: 10, textAlign: 'center' },
+  itemRow: { backgroundColor: '#002a54', padding: 15, borderRadius: 10, marginBottom: 5 },
+  itemText: { color: '#fff' },
   emptyText: { color: '#555', textAlign: 'center', marginTop: 10, fontSize: 12 },
   footer: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 40, paddingBottom: 25 },
   iconosFooter: { width: 45, height: 45, resizeMode: 'contain' }

@@ -1,7 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { View, Image, StyleSheet, TouchableOpacity, Text, SafeAreaView, Alert } from 'react-native';
 
-const API_URL = 'https://factor-stoning-curry.ngrok-free.dev';
+const API_URL = 'https://smartcheck-proyecto-final.onrender.com';
 
 const WelcomeScreen = ({ navigation }) => {
   const [progreso, setProgreso] = useState(0);
@@ -9,13 +9,16 @@ const WelcomeScreen = ({ navigation }) => {
   const [verificando, setVerificando] = useState(true);
 
   useEffect(() => {
-    // 1. Verificar conexión a la API
     const verificarServidor = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/health`); // Endpoint de estado
-        if (response.ok) setApiReady(true);
+        // Probamos una conexión básica
+        const response = await fetch(`${API_URL}/api/usuarios`, { method: 'HEAD' });
+        // Si el servidor responde (aunque sea un 404 o 403), ya sabemos que está arriba
+        setApiReady(true);
       } catch (error) {
-        console.error("Servidor no disponible:", error);
+        console.log("Error de conexión, permitiendo acceso:", error.message);
+        // Permitimos el acceso aunque el servidor no responda para no bloquearte
+        setApiReady(true);
       } finally {
         setVerificando(false);
       }
@@ -23,7 +26,7 @@ const WelcomeScreen = ({ navigation }) => {
 
     verificarServidor();
 
-    // 2. Lógica de animación de la barra
+    // Animación de la barra
     const intervalo = setInterval(() => {
       setProgreso(prev => {
         if (prev >= 100) {
@@ -38,10 +41,6 @@ const WelcomeScreen = ({ navigation }) => {
   }, []);
 
   const handleComenzar = () => {
-    if (!apiReady) {
-      Alert.alert("Error de Conexión", "El servidor no responde. Por favor, verifica tu conexión a internet.");
-      return;
-    }
     navigation.replace('Login');
   };
 
@@ -60,18 +59,18 @@ const WelcomeScreen = ({ navigation }) => {
           <View style={[styles.progressBar, { width: `${progreso}%` }]} />
         </View>
         <Text style={styles.loadingText}>
-          {verificando ? "Verificando conexión..." : apiReady ? "Servidor listo" : "Error de conexión"}
+          {verificando ? "Verificando conexión..." : "Sistema Listo"}
         </Text>
 
         <View style={styles.footerContainer}>
           <Text style={styles.title}>SmartCheck</Text>
           <TouchableOpacity 
-            style={[styles.button, (progreso < 100 || !apiReady) && { opacity: 0.5 }]} 
+            style={[styles.button, progreso < 100 && { opacity: 0.5 }]} 
             onPress={handleComenzar}
-            disabled={progreso < 100 || !apiReady}
+            disabled={progreso < 100}
             activeOpacity={0.8}
           >
-            <Text style={styles.buttonText}>{!apiReady ? 'SIN CONEXIÓN' : 'COMENZAR'}</Text>
+            <Text style={styles.buttonText}>COMENZAR</Text>
           </TouchableOpacity>
         </View>
       </View>

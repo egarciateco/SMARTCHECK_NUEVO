@@ -1,31 +1,17 @@
 import axios from 'axios';
 
-// Esta es la única URL que usará toda tu aplicación
-const BASE_URL = 'https://factor-stoning-curry.ngrok-free.dev/api';
-
+// La URL base es la raíz del servidor
 const api = axios.create({
-  baseURL: BASE_URL,
+  baseURL: 'https://smartcheck-proyecto-final.onrender.com',
   timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
-    'Accept': 'application/json',
   },
 });
 
 export const authService = {
-  login: (credentials) => api.post('/auth/login', credentials),
-  register: (userData) => api.post('/auth/register', userData),
-};
-
-export const userService = {
-  registrarVisita: (userId) => api.post('/usuarios/registrar-visita', { userId }),
-};
-
-export const facialAuthService = {
-  loginWithFace: (formData) => 
-    api.post('/auth/facial/login', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }),
+  register: (userData) => api.post('/api/auth/register', userData),
+  login: (credentials) => api.post('/api/biometria', credentials),
 };
 
 export default api;

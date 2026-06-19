@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // CAMBIA ESTO por tu URL de Ngrok actual
-const BASE_URL = 'https://factor-stoning-curry.ngrok-free.dev/api'; 
+const BASE_URL = 'https://smartcheck-proyecto-final.onrender.com/api'; 
 
 const api = axios.create({
   baseURL: BASE_URL,
