@@ -8,7 +8,6 @@ export default function HomeScreen({ navigation }) {
   const route = useRoute();
   const [usuario, setUsuario] = useState(null);
   const [cargando, setCargando] = useState(true);
-
   const API_URL = 'https://smartcheck-proyecto-final.onrender.com';
 
   useEffect(() => {
@@ -16,12 +15,10 @@ export default function HomeScreen({ navigation }) {
       try {
         let datos = route.params;
 
-        // Si no hay params, intentamos recuperar de AsyncStorage
+        // Recuperar si viene vacío
         if (!datos || !datos._id) {
           const guardado = await AsyncStorage.getItem('usuario_logueado');
-          if (guardado) {
-            datos = JSON.parse(guardado);
-          }
+          if (guardado) datos = JSON.parse(guardado);
         }
 
         if (datos && datos._id) {
@@ -33,7 +30,6 @@ export default function HomeScreen({ navigation }) {
             body: JSON.stringify({ userId: datos._id })
           }).catch(e => console.log('Error telemetría:', e.message));
         } else {
-          console.warn("⚠️ No se encontró ID en el usuario logueado.");
           navigation.replace('Login');
         }
       } catch (error) {
@@ -42,7 +38,6 @@ export default function HomeScreen({ navigation }) {
         setCargando(false);
       }
     };
-
     inicializarHome();
   }, [route.params]);
 
@@ -53,43 +48,26 @@ export default function HomeScreen({ navigation }) {
       <View style={styles.header}>
         <Image source={require('../../assets/logo.png')} style={styles.logoGrande} />
         <Image source={require('../../assets/nombreapp.png')} style={styles.nombreAppGrande} />
-        {usuario?.fotoUrl ? (
-          <Image source={{ uri: usuario.fotoUrl }} style={styles.userAvatar} />
-        ) : (
-          <Ionicons name="person-circle" size={50} color="#fff" />
-        )}
+        {usuario?.fotoUrl ? <Image source={{ uri: usuario.fotoUrl }} style={styles.userAvatar} /> : <Ionicons name="person-circle" size={50} color="#fff" />}
       </View>
 
-      <View style={styles.blackBar}>
-        <Text style={styles.welcomeText}>
-          ¡BIENVENID@, {usuario?.nombre?.toUpperCase() || 'USUARIO'}!
-        </Text>
-      </View>
+      <View style={styles.blackBar}><Text style={styles.welcomeText}>¡BIENVENID@, {usuario?.nombre?.toUpperCase() || 'USUARIO'}!</Text></View>
 
       <View style={styles.menuGrid}>
         <TouchableOpacity style={styles.menuBox} onPress={() => navigation.navigate('Perfil', usuario)}>
-          <Image source={require('../../assets/perfil.png')} style={styles.btnImg} />
-          <Text style={styles.btnLabel}>Mi Perfil</Text>
+            <Image source={require('../../assets/perfil.png')} style={styles.btnImg} /><Text style={styles.btnLabel}>Mi Perfil</Text>
         </TouchableOpacity>
-
         <TouchableOpacity style={styles.menuBox} onPress={() => navigation.navigate('Busqueda', { ...usuario })}>
-          <Image source={require('../../assets/lupa.png')} style={styles.btnImg} />
-          <Text style={styles.btnLabel}>Buscar Productos</Text>
+            <Image source={require('../../assets/lupa.png')} style={styles.btnImg} /><Text style={styles.btnLabel}>Buscar Productos</Text>
         </TouchableOpacity>
-
         <TouchableOpacity style={styles.menuBox} onPress={() => navigation.navigate('AdminPanel')}>
-          <Image source={require('../../assets/admin.png')} style={styles.btnImg} />
-          <Text style={styles.btnLabel}>Panel Admin</Text>
+            <Image source={require('../../assets/admin.png')} style={styles.btnImg} /><Text style={styles.btnLabel}>Panel Admin</Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.footerArea}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Image source={require('../../assets/volver.png')} style={styles.navIcon} />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => BackHandler.exitApp()}>
-          <Image source={require('../../assets/salir.png')} style={styles.navIcon} />
-        </TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.goBack()}><Image source={require('../../assets/volver.png')} style={styles.navIcon} /></TouchableOpacity>
+        <TouchableOpacity onPress={() => BackHandler.exitApp()}><Image source={require('../../assets/salir.png')} style={styles.navIcon} /></TouchableOpacity>
       </View>
     </View>
   );
